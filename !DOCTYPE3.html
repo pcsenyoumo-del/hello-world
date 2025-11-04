@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>政策カードゲームポイント集計</title>
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  table { border-collapse: collapse; margin-bottom: 20px; }
+  table, th, td { border: 1px solid #333; padding: 6px; text-align: center; }
+  h2 { margin-top: 40px; }
+  .country-block { margin-bottom: 40px; }
+  .up { background: #c8f7c5; }      /* 増加：薄い緑 */
+  .down { background: #f7c5c5; }    /* 減少：薄い赤 */
+  .same { background: #e0e0e0; }    /* 変化なし：薄いグレー */
+</style>
+</head>
+<body>
+
+<h1>政策カードゲーム ポイント管理（色付き）</h1>
+<p>ターンごとに数値を入力し「追加」を押してください。</p>
+
+<script>
+const countries = [
+  {name:"イギリス", economy:55, society:30, environment:15},
+  {name:"アメリカ合衆国", economy:50, society:25, environment:25},
+  {name:"コンゴ共和国", economy:15, society:25, environment:60},
+  {name:"ブラジル", economy:20, society:25, environment:55},
+  {name:"日本", economy:20, society:35, environment:45},
+  {name:"オーストラリア", economy:45, society:20, environment:35}
+];
+
+// 各国の前回値保存用
+let previous = countries.map(c => ({...c}));
+
+function addTurn(i) {
+  const econChange = Number(document.getElementById(`econ-${i}`).value);
+  const socChange = Number(document.getElementById(`soc-${i}`).value);
+  const envChange = Number(document.getElementById(`env-${i}`).value);
+
+  countries[i].economy += econChange;
+  countries[i].society += socChange;
+  countries[i].environment += envChange;
+
+  const table = document.getElementById(`log-${i}`);
+  const turn = table.rows.length + 1;
+
+  // 色判定関数
+  const css = (now, prev) =>
+    now > prev ? "up" : now < prev ? "down" : "same";
+
+  table.innerHTML += `
+    <tr>
+      <td>${turn}</td>
+      <td>${econChange}</td>
+      <td>${socChange}</td>
+      <td>${envChange}</td>
+      <td class="${css(countries[i].economy, previous[i].economy)}">${countries[i].economy}</td>
+      <td class="${css(countries[i].society, previous[i].society)}">${countries[i].society}</td>
+      <td class="${css(countries[i].environment, previous[i].environment)}">${countries[i].environment}</td>
+    </tr>
+  `;
+
+  // 前回値を更新
+  previous[i].economy = countries[i].economy;
+  previous[i].society = countries[i].society;
+  previous[i].environment = countries[i].environment;
+
+  document.getElementById(`econ-${i}`).value = "";
+  document.getElementById(`soc-${i}`).value = "";
+  document.getElementById(`env-${i}`).value = "";
+}
+</script>
+
+<div id="app"></div>
+
+<script>
+countries.forEach((c, i) => {
+  document.getElementById("app").innerHTML += `
+  <div class="country-block">
+    <h2>${c.name}</h2>
+    <p>初期値： 経済${c.economy} / 社会${c.society} / 環境${c.environment}</p>
+
+    <label>経済(±): <input type="number" id="econ-${i}"></label>
+    <label>社会(±): <input type="number" id="soc-${i}"></label>
+    <label>環境(±): <input type="number" id="env-${i}"></label>
+    <button onclick="addTurn(${i})">追加</button>
+
+    <table>
+      <thead>
+        <tr><th>Turn</th><th>経済±</th><th>社会±</th><th>環境±</th><th>経済</th><th>社会</th><th>環境</th></tr>
+      </thead>
+      <tbody id="log-${i}">
+      </tbody>
+    </table>
+  </div>
+  `;
+});
+</script>
+
+</body>
+</html>
